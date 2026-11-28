@@ -24,7 +24,6 @@ Si el cliente no informa su email, o la consulta es de catálogo o políticas, e
 | Correo (cliente y equipo) | Gmail | OAuth2 |
 | Memoria del agente | Airtable | OAuth2 |
 
-![Credentials en n8n](credentials.png)
 
 **Aclaración sobre Gmail:** se utiliza una única credencial de Gmail para dos roles distintos, que se mantienen separados por operación y destinatario:
 
@@ -52,7 +51,6 @@ Controles complementarios:
 - **Airtable:** acceso limitado a la base de memoria del agente.
 - **Datos personales:** solo se guarda y se transmite el email y el nombre que el propio cliente informa, y únicamente cuando hace falta dar seguimiento a un caso.
 
-Limitación: el flujo no puede acotar los permisos de una credencial más allá de las operaciones que usa. [Completar solo si al conectar HubSpot o Gmail pudiste ver y limitar los permisos solicitados.]
 
 ## 5. Pruebas realizadas
 
@@ -63,11 +61,4 @@ Limitación: el flujo no puede acotar los permisos de una credencial más allá 
 | Mayorista sin email | La rama se corta; el chat responde sin crear contacto, borrador ni aviso. |
 | Mensaje de auto-respuesta | El flujo se corta en el primer IF. |
 
-[Agregar acá si querés una captura de una ejecución exitosa.]
 
-## 6. Cómo importar el workflow
-
-1. En n8n, crear un workflow nuevo.
-2. Menú de los tres puntos → *Import from file* → seleccionar `checkpoint4_milagros_sguazzini.json`.
-3. Reasignar las credenciales de Groq, Airtable, HubSpot y Gmail.
-4. Los workers *Worker - Catalogo* y *Worker - Política* son sub-workflows del Checkpoint 2: deben estar importados en la misma instancia.
