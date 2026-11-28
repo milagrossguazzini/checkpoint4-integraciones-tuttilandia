@@ -24,6 +24,7 @@ Si el cliente no informa su email, o la consulta es de catálogo o políticas, e
 | Correo (cliente y equipo) | Gmail | OAuth2 |
 | Memoria del agente | Airtable | OAuth2 |
 
+![Credentials en n8n](credentials.png)
 
 **Aclaración sobre Gmail:** se utiliza una única credencial de Gmail para dos roles distintos, que se mantienen separados por operación y destinatario:
 
