@@ -1,5 +1,4 @@
 {
-  "name": "Manager_Triaje_Tuttilandia_Entrega4",
   "nodes": [
     {
       "parameters": {
@@ -368,7 +367,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        1104,
+        1184,
         112
       ],
       "id": "3e6a9ad7-521f-4696-9ecd-e30431f21cba",
@@ -1182,7 +1181,8 @@
           "id": "Qgn0AAt7E9V1sbbX",
           "name": "HubSpot account"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -1241,36 +1241,13 @@
           "id": "nv4slud2GxrV95Be",
           "name": "Gmail account"
         }
-      }
-    },
-    {
-      "parameters": {
-        "sendTo": "milagrossguazzini@gmail.com",
-        "subject": "={{ $('Preparar datos del contacto').first().json.categoria === 'ASESOR' ? '[ALERTA ASESOR]' : '[NUEVO LEAD]' }} Sesión {{ $('Preparar datos del contacto').first().json.session_id }}",
-        "emailType": "text",
-        "message": "=Motivo de derivación: {{ $('Preparar datos del contacto').first().json.categoria }} \nID de sesión: {{ $('Preparar datos del contacto').first().json.session_id }} \nResumen: {{ $('Preparar datos del contacto').first().json.resumen }} \nDatos clave: {{ $('Preparar datos del contacto').first().json.datos_clave }} \nBorrador al cliente pendiente de aprobación en Gmail.",
-        "options": {}
       },
-      "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.2,
-      "position": [
-        2624,
-        432
-      ],
-      "id": "9be61ab7-c2d8-4ca1-b5d5-0e78a5475152",
-      "name": "Avisar al equipo (interno)",
-      "webhookId": "fb7cb937-8a44-4567-86dc-e243f33aba4a",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "nv4slud2GxrV95Be",
-          "name": "Gmail account"
-        }
-      }
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
         "authentication": "oAuth2",
-        "email": "=={{ $('Preparar datos del contacto').first().json.email }}",
+        "email": "={{ $('Preparar datos del contacto').first().json.email }}",
         "additionalFields": {
           "firstName": "={{ $('Preparar datos del contacto').first().json.nombre }}"
         },
@@ -1289,7 +1266,8 @@
           "id": "Qgn0AAt7E9V1sbbX",
           "name": "HubSpot account"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -1313,9 +1291,38 @@
       ],
       "id": "056e7bce-a87c-458a-9110-176e913d26fb",
       "name": "Respuesta final al cliente"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0CT2UE38QH",
+          "mode": "list",
+          "cachedResultName": "alertas-tuttilandia"
+        },
+        "text": "=*{{ $('Preparar datos del contacto').first().json.categoria === 'ASESOR' ? '🚨 [ALERTA ASESOR]' : '🆕 [NUEVO LEAD]' }} — Tuttilandia* • *Motivo de derivación:* {{ $('Preparar datos del contacto').first().json.categoria }} • *ID de sesión:* {{ $('Preparar datos del contacto').first().json.session_id }} • *Cliente:* {{ $('Preparar datos del contacto').first().json.nombre }} ({{ $('Preparar datos del contacto').first().json.email }}) • *Resumen:* {{ $('Preparar datos del contacto').first().json.resumen }} • *Datos clave:* {{ $('Preparar datos del contacto').first().json.datos_clave }}  _📝 Borrador al cliente pendiente de aprobación en Gmail._",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        2624,
+        432
+      ],
+      "id": "e016f1db-b03b-4f6d-863c-3a4feb650770",
+      "name": "Mensaje a equipo interno",
+      "webhookId": "7f2c877c-bf56-4018-b297-dee7be62967b",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "v1HKXXA62mmHD2XQ",
+          "name": "Slack account"
+        }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
-  "pinData": {},
   "connections": {
     "Groq Chat Model": {
       "ai_languageModel": [
@@ -1339,24 +1346,6 @@
         ]
       ]
     },
-    "Consulta sobre catalogo?": {
-      "main": [
-        [
-          {
-            "node": "Worker - Catalogo",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Consulta sobre politicas?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Worker - Catalogo": {
       "main": [
         [
@@ -1373,6 +1362,24 @@
         [
           {
             "node": "Worker exitoso1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consulta sobre catalogo?": {
+      "main": [
+        [
+          {
+            "node": "Worker - Catalogo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Consulta sobre politicas?",
             "type": "main",
             "index": 0
           }
@@ -1415,6 +1422,17 @@
         ]
       ]
     },
+    "Enviar mensaje de error": {
+      "main": [
+        [
+          {
+            "node": "Respuesta al cliente -  error en catalogo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Consulta sobre politicas?": {
       "main": [
         [
@@ -1433,15 +1451,14 @@
         ]
       ]
     },
-    "Enviar mensaje de error": {
+    "Respuesta al cliente - catalogo": {
       "main": [
-        [
-          {
-            "node": "Respuesta al cliente -  error en catalogo",
-            "type": "main",
-            "index": 0
-          }
-        ]
+        []
+      ]
+    },
+    "Respuesta al cliente -  error en catalogo": {
+      "main": [
+        []
       ]
     },
     "mail de error": {
@@ -1464,16 +1481,6 @@
             "index": 0
           }
         ]
-      ]
-    },
-    "Respuesta al cliente - catalogo": {
-      "main": [
-        []
-      ]
-    },
-    "Respuesta al cliente -  error en catalogo": {
-      "main": [
-        []
       ]
     },
     "Structured Output Parser": {
@@ -1538,22 +1545,22 @@
         ]
       ]
     },
-    "Manager - Clasificador de intencion": {
+    "Guardar resumen": {
       "main": [
         [
           {
-            "node": "Guardar memoria",
+            "node": "Consulta sobre catalogo?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Guardar resumen": {
+    "Manager - Clasificador de intencion": {
       "main": [
         [
           {
-            "node": "Consulta sobre catalogo?",
+            "node": "Guardar memoria",
             "type": "main",
             "index": 0
           }
@@ -1600,23 +1607,23 @@
         ]
       ]
     },
-    "¿Es respuesta automática?": {
+    "Respuesta cliente -  mayorista / asesor / comunicaciones": {
       "main": [
-        [],
         [
           {
-            "node": "Buscar Session_ID",
+            "node": "¿Requiere seguimiento por email?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Respuesta cliente -  mayorista / asesor / comunicaciones": {
+    "¿Es respuesta automática?": {
       "main": [
+        [],
         [
           {
-            "node": "¿Requiere seguimiento por email?",
+            "node": "Buscar Session_ID",
             "type": "main",
             "index": 0
           }
@@ -1678,7 +1685,7 @@
       "main": [
         [
           {
-            "node": "Avisar al equipo (interno)",
+            "node": "Mensaje a equipo interno",
             "type": "main",
             "index": 0
           }
@@ -1696,7 +1703,7 @@
         ]
       ]
     },
-    "Avisar al equipo (interno)": {
+    "Mensaje a equipo interno": {
       "main": [
         [
           {
@@ -1708,17 +1715,9 @@
       ]
     }
   },
-  "active": false,
-  "settings": {
-    "executionOrder": "v1",
-    "binaryMode": "separate"
-  },
-  "versionId": "e79b68ba-401f-4c90-bfb4-c066505dfe85",
+  "pinData": {},
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "5137734d755f91e87c866ee20fb3ad95cf38d062f49117306574044ce3c32aea"
-  },
-  "nodeGroups": [],
-  "id": "CE2cC4AeQHhYBlTU",
-  "tags": []
+  }
 }
